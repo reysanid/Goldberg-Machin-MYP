@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Great Class Chain Reaction | IB MYP Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ib-dark:#002060;
+    --ib-blue:#0066cc;
+    --bg:#eef3f8;
+    --card:#ffffff;
+    --text:#1a1a2e;
+    --muted:#5a6478;
+    --radius:14px;
+    --comic-font:'Comic Neue','Comic Sans MS','Chalkboard SE','Marker Felt',cursive,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--comic-font);
+    background:linear-gradient(180deg,#eef3f8 0%,#e3ecf7 100%);
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:70px;
+  }
+  button,input,select,textarea{
+    font-family:var(--comic-font);
+  }
+  header{
+    background:linear-gradient(135deg,#002060 0%,#004a99 100%);
+    color:#fff;
+    padding:18px 22px;
+    text-align:center;
+    box-shadow:0 3px 12px rgba(0,32,96,.25);
+  }
+  header h1{margin:0;font-size:clamp(18px,2.4vw,26px);letter-spacing:.3px;}
+  header p{margin:6px 0 0;font-size:13px;opacity:.85;}
+  .wrap{max-width:980px;margin:18px auto;padding:0 16px;}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .tab-btn{
+    border:1px solid #cbd5e1;background:#fff;color:var(--ib-dark);
+    padding:10px 14px;border-radius:999px;font-weight:700;
+    font-size:13.5px;cursor:pointer;font-family:var(--comic-font);transition:all .15s;
+  }
+  .tab-btn:hover{border-color:var(--ib-blue);background:#eef6ff;}
+  .tab-btn.active{
+    background:var(--ib-blue);color:#fff;border-color:var(--ib-blue);
+    box-shadow:0 3px 10px rgba(0,102,204,.25);
+  }
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  .sheet{
+    background:#fff;border-radius:var(--radius);padding:20px 22px;
+    box-shadow:0 2px 10px rgba(0,32,96,.08);border:1px solid #dbe4f0;
+  }
+  .sheet h2{margin:0 0 8px;color:var(--ib-dark);font-size:20px;}
+  .sheet h3{margin:18px 0 8px;color:var(--ib-blue);font-size:15px;}
+  .sheet p,.sheet li{font-size:14.5px;line-height:1.55;}
+  .sheet ul{margin:6px 0 0 18px;padding:0;}
+  .sheet li{margin-bottom:5px;}
+  .tag{
+    display:inline-block;background:#eef6ff;color:var(--ib-dark);
+    border:1px solid #cfe3ff;padding:3px 9px;border-radius:999px;
+    font-size:12px;font-weight:700;margin:2px 4px 2px 0;
+  }
+  .highlight{
+    background:#fff8e1;border-left:5px solid #ffc107;
+    padding:10px 12px;border-radius:8px;margin:12px 0;
+  }
+  .warning{
+    background:#fdecea;border-left:5px solid #e53935;
+    padding:10px 12px;border-radius:8px;margin:12px 0;
+  }
+  .option-card{
+    border:1px solid #dbe4f0;border-radius:12px;padding:12px 14px;
+    margin:10px 0;background:#fafcff;
+  }
+  .option-card h4{margin:0 0 4px;color:var(--ib-dark);font-size:15px;}
+  .option-card p{margin:0;font-size:13.5px;color:#334155;}
+
+  /* IB MYP Unit Planner Table */
+  .myp-table-wrap{
+    overflow-x:auto;
+    margin:12px 0 18px;
+  }
+  .myp-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+    color:#111;
+    background:#fff;
+    min-width:620px;
+    font-family:var(--comic-font);
+  }
+  .myp-table th,.myp-table td{
+    border:1.5px solid #64748b;
+    padding:8px 10px;
+    vertical-align:middle;
+    line-height:1.35;
+  }
+  .myp-table .hdr{
+    background:#d9d9d9;
+    font-weight:700;
+    text-align:left;
+  }
+  .myp-table .hdr-center{
+    background:#d9d9d9;
+    font-weight:700;
+    text-align:center;
+  }
+  .myp-table .cell-label{
+    background:#d9d9d9;
+    font-weight:700;
+    text-align:left;
+    width:19%;
+  }
+  .myp-table .cell-center{
+    text-align:center;
+    font-weight:700;
+  }
+  .kw-red{color:#d32f2f;font-weight:700;}
+  .kw-blue{color:#1976d2;font-weight:700;}
+  .kw-green{color:#2e7d32;font-weight:700;}
+
+  .mission-card{
+    background:#fff;border-radius:var(--radius);padding:14px 18px;
+    box-shadow:0 2px 10px rgba(0,32,96,.08);
+    border-left:6px solid #ffc107;margin-bottom:14px;
+  }
+  .mission-label{
+    font-size:11px;letter-spacing:1.2px;color:var(--muted);
+    text-transform:uppercase;font-weight:700;margin-bottom:4px;
+  }
+  #mission{
+    font-size:clamp(16px,2vw,22px);font-weight:700;color:var(--ib-dark);
+    outline:none;border-bottom:2px dashed #cbd5e1;padding-bottom:4px;min-height:30px;
+  }
+  #mission:empty:before{
+    content:"Type the winning task here...";color:#9aa5b8;font-weight:500;
+  }
+
+  .builder{
+    position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(6px);border-radius:var(--radius);padding:12px 14px;
+    box-shadow:0 4px 16px rgba(0,32,96,.12);margin-bottom:14px;
+    border:1px solid #dbe4f0;
+  }
+  .builder-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .builder input,.builder select{
+    padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;
+    font-size:14px;font-family:var(--comic-font);outline:none;
+  }
+  .builder input:focus,.builder select:focus{
+    border-color:var(--ib-blue);box-shadow:0 0 0 3px rgba(0,102,204,.15);
+  }
+  #studentName{flex:0 0 150px;}
+  #stepText{flex:1 1 260px;min-width:180px;}
+  #machineSel{flex:0 0 170px;}
+
+  .btn{
+    border:none;border-radius:9px;padding:10px 16px;font-size:14px;
+    font-weight:700;cursor:pointer;font-family:var(--comic-font);
+    transition:transform .1s,filter .15s;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--ib-blue);color:#fff;}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-ghost{background:#eef3f8;color:var(--ib-dark);border:1px solid #cbd5e1;}
+  .btn-ghost:hover{background:#e2eaf5;}
+  .btn-danger{background:#fdecea;color:#b3261e;border:1px solid #f5c2bd;}
+  .btn-danger:hover{background:#fbdcd8;}
+
+  .helper-box{
+    background:#fff;border-radius:var(--radius);padding:16px 18px;
+    box-shadow:0 2px 10px rgba(0,32,96,.08);border:1px solid #dbe4f0;
+  }
+  .helper-box h3{
+    margin:0 0 8px;font-size:12px;letter-spacing:1px;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+  .chip{
+    background:#fff;border:1px solid #dbe4f0;border-radius:999px;
+    padding:5px 11px;font-size:12.5px;cursor:pointer;transition:all .12s;
+    user-select:none;
+  }
+  .chip:hover{border-color:var(--ib-blue);background:#eef6ff;transform:translateY(-1px);}
+  .chip.machine{font-weight:700;color:var(--ib-dark);}
+
+  .chain{display:flex;flex-direction:column;align-items:stretch;gap:0;}
+  .node{
+    background:var(--card);border-radius:var(--radius);padding:13px 16px;
+    box-shadow:0 2px 10px rgba(0,32,96,.08);
+    border-left:6px solid #94a3b8;position:relative;animation:pop .25s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.99);}to{opacity:1;transform:none;}}
+  .node-tag{
+    display:inline-block;font-size:10.5px;letter-spacing:1px;
+    font-weight:800;text-transform:uppercase;color:#fff;
+    background:#64748b;padding:2px 8px;border-radius:999px;margin-bottom:6px;
+  }
+  .node.start-node{border-left-color:#0066cc;}
+  .node.start-node .node-tag{background:#0066cc;}
+  .node.finish-node{border-left-color:#16a34a;background:#f0fdf4;}
+  .node.finish-node .node-tag{background:#16a34a;}
+  .node-text{font-size:15.5px;font-weight:600;color:#1e293b;line-height:1.45;}
+  .node-meta{margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;padding:2px 9px;
+    border-radius:999px;font-weight:700;font-size:11.5px;color:#fff;
+  }
+  .del{
+    position:absolute;top:9px;right:9px;border:none;background:transparent;
+    color:#b0b9c8;font-size:17px;cursor:pointer;line-height:1;
+    padding:2px 5px;border-radius:6px;
+  }
+  .del:hover{color:#b3261e;background:#fdecea;}
+  .arrow{display:flex;justify-content:center;height:32px;position:relative;}
+  .arrow::before{
+    content:"";width:3px;height:100%;
+    background:linear-gradient(180deg,#b6c6dd,#8aa4c8);
+  }
+  .arrow::after{
+    content:"";position:absolute;bottom:-2px;
+    border:7px solid transparent;border-top-color:#8aa4c8;
+  }
+  .stats{
+    display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+    margin:16px 0 10px;font-size:13px;color:var(--muted);
+  }
+  .stat-pill{
+    background:#fff;border:1px solid #dbe4f0;border-radius:999px;
+    padding:5px 12px;font-weight:700;color:var(--ib-dark);font-size:12.5px;
+  }
+  .export-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .empty-hint{
+    text-align:center;color:#94a3b8;font-size:14px;padding:18px;
+    border:2px dashed #cbd5e1;border-radius:var(--radius);background:#fff;
+  }
+  .toast{
+    position:fixed;bottom:22px;left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:#002060;color:#fff;padding:10px 18px;
+    border-radius:999px;font-size:13.5px;font-weight:600;
+    opacity:0;pointer-events:none;transition:all .25s;z-index:99;
+    box-shadow:0 6px 20px rgba(0,32,96,.3);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  details.teacher-note{
+    margin-bottom:12px;background:#fff;border:1px solid #dbe4f0;
+    border-radius:12px;padding:10px 14px;
+  }
+  details.teacher-note summary{
+    cursor:pointer;font-weight:700;color:var(--ib-dark);
+  }
+  details.teacher-note ol{
+    font-size:13.5px;color:#334155;line-height:1.6;margin:8px 0 0 18px;
+  }
+  details.teacher-note p{
+    font-size:12.5px;color:#64748b;margin:8px 0 0;
+  }
+
+  /* Cartoon gallery */
+  .cartoon-block{
+    border:1px solid #dbe4f0;
+    border-radius:12px;
+    padding:14px 16px;
+    margin:12px 0;
+    background:#fafcff;
+  }
+  .cartoon-block h4{
+    margin:0 0 4px;
+    color:var(--ib-dark);
+    font-size:15.5px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .cartoon-block > p{
+    margin:0 0 10px;
+    font-size:13.5px;
+    color:#334155;
+  }
+  .gallery-3{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+  @media (max-width:620px){
+    .gallery-3{grid-template-columns:1fr;}
+  }
+  .gallery-item{
+    border:1px solid #dbe4f0;
+    border-radius:10px;
+    padding:8px;
+    text-align:center;
+    background:#fff;
+  }
+  .gallery-item img{
+    width:100%;
+    border-radius:7px;
+    aspect-ratio:16/9;
+    object-fit:cover;
+    background:#e2e8f0;
+    display:block;
+  }
+  .img-fallback{
+    aspect-ratio:16/9;
+    background:#e2e8f0;
+    border-radius:7px;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    color:#64748b;
+    font-size:12.5px;
+  }
+  .gallery-item p{
+    font-size:11.5px;
+    color:#64748b;
+    margin:6px 0 0;
+    line-height:1.35;
+  }
+
+  @media print{
+    body{background:#fff;padding:0;}
+    header{background:#fff!important;color:#002060!important;border-bottom:2px solid #002060;box-shadow:none;}
+    .no-print,.tabs{display:none!important;}
+    .tab-panel{display:none!important;}
+    .tab-panel.active{display:block!important;}
+    .mission-card{box-shadow:none;border:1px solid #ccc;}
+    .node{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid;}
+    .arrow{height:22px;}
+    .myp-table th,.myp-table td{border:1px solid #000;}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚙️ The Great Class Chain Reaction</h1>
+  <p>IB MYP Design · Grade 8 · Rube Goldberg Machines</p>
+</header>
+
+<div class="wrap">
+
+  <div class="tabs no-print">
+    <button class="tab-btn active" data-tab="task">📋 Task Sheet</button>
+    <button class="tab-btn" data-tab="build">⛓️ Build Chain</button>
+    <button class="tab-btn" data-tab="helper">🧰 Helper Bank</button>
+    <button class="tab-btn" data-tab="inspiration">🎬 Inspiration</button>
+    <button class="tab-btn" data-tab="final">🎓 Final Project</button>
+  </div>
+
+  <!-- TAB 1: TASK SHEET -->
+  <div class="tab-panel active" id="tab-task">
+    <div class="sheet">
+      <h2>📋 Task Sheet: The Great Class Chain Reaction</h2>
+
+      <!-- IB MYP Unit Planner Summary Table -->
+      <div class="myp-table-wrap">
+        <table class="myp-table">
+          <tr>
+            <td class="hdr" style="width:19%;">Subject group</td>
+            <td style="width:18%;text-align:center;">Physics and Design</td>
+            <td class="hdr-center" style="width:15%;">Criteria</td>
+            <td style="width:14%;text-align:center;">A, B, and C</td>
+            <td class="hdr-center" style="width:17%;">MYP year level</td>
+            <td style="width:17%;text-align:center;">3</td>
+          </tr>
+          <tr>
+            <td class="cell-label">Task name</td>
+            <td colspan="5">Rube Goldberg Machine: combining simple machines</td>
+          </tr>
+          <tr>
+            <td class="cell-label">Key concept</td>
+            <td><span class="kw-red">Systems</span></td>
+            <td colspan="2" class="hdr-center">Related concepts</td>
+            <td colspan="2">
+              <span class="kw-blue">Function, Energy, Movement</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="cell-label">Conceptual understanding</td>
+            <td colspan="5">Systems function to transfer energy and enable movement</td>
+          </tr>
+          <tr>
+            <td class="cell-label">Global context exploration</td>
+            <td colspan="5">
+              <strong class="kw-green">Scientific and Technical Innovation</strong><br>
+              <span class="kw-green">• Exploration: modernization, industrialization and engineering</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="cell-label">Statement of inquiry</td>
+            <td colspan="5">
+              <span class="kw-red">Systems</span> are designed with specific
+              <span class="kw-blue">functions</span> to
+              <span class="kw-green">modernize</span> life by using machines that convert
+              <span class="kw-blue">energy</span> between stored forms and
+              <span class="kw-blue">movement</span>.
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <p><strong>Big Idea:</strong> A Rube Goldberg machine uses a chain of simple actions to complete one ordinary task in an unusually complicated, creative way.</p>
+
+      <div class="highlight">
+        <strong>Our Class Challenge:</strong><br>
+        Together we will build <strong>ONE class chain reaction</strong>. First, we vote on a funny everyday task. Then, each student adds <strong>ONE step</strong> that triggers the next step.
+      </div>
+
+      <h3>🎯 Rules</h3>
+      <ul>
+        <li>One step per student.</li>
+        <li>Each step must cause or trigger the next step (energy transfer).</li>
+        <li>Use at least <strong>3 different simple machines</strong> across the class chain.</li>
+        <li>Add humor and a story — make it funny and creative.</li>
+        <li>Keep it safe and school-appropriate.</li>
+      </ul>
+
+      <h3>⚙️ The 6 Simple Machines</h3>
+      <div>
+        <span class="tag">Inclined Plane</span>
+        <span class="tag">Lever</span>
+        <span class="tag">Wedge</span>
+        <span class="tag">Wheel & Axle</span>
+        <span class="tag">Pulley</span>
+        <span class="tag">Screw</span>
+      </div>
+
+      <h3>✅ Success Criteria</h3>
+      <ul>
+        <li>The mission (final task) is clear.</li>
+        <li>The chain has clear steps that connect logically.</li>
+        <li>At least 3 different simple machines are used.</li>
+        <li>Energy transfer is explained at each step.</li>
+        <li>The final task is completed.</li>
+        <li>Teamwork and clear communication are shown.</li>
+      </ul>
+
+      <h3>📝 Evidence for Assessment</h3>
+      <ul>
+        <li>Your class chain map from this website.</li>
+        <li>Your own step and explanation.</li>
+        <li>Reflection: Which simple machine did you use? How did energy transfer?</li>
+      </ul>
+
+      <div class="highlight">
+        <strong>Note:</strong> This task is the <strong>class chain reaction</strong>. Your <strong>final summative project</strong> is a separate <strong>physical product or display board</strong>. See the <strong>🎓 Final Project</strong> tab.
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: BUILD -->
+  <div class="tab-panel" id="tab-build">
+    <div class="mission-card">
+      <div class="mission-label">Our Mission (Winning Task)</div>
+      <div id="mission" contenteditable="true" spellcheck="false"></div>
+    </div>
+
+    <details class="teacher-note no-print">
+      <summary>👩‍🏫 Teacher: How to run this in class (click)</summary>
+      <ol>
+        <li>Share this browser tab in BigBlueButton (or project it in class).</li>
+        <li>Type the winning mission in the yellow box.</li>
+        <li>Call students one by one. They say their step in chat or voice; you type their name, their step, and choose the simple machine.</li>
+        <li>Click <strong>+ Add Step</strong>. The chain card appears.</li>
+        <li>Repeat until every student has contributed one step.</li>
+        <li>Read the chain aloud, check the stats, then use <strong>Copy as Text</strong> or <strong>Print / Save as PDF</strong>.</li>
+      </ol>
+      <p>Note: This site saves data in your browser only. Students do not need to open it; your shared screen is the master copy.</p>
+    </details>
+
+    <div class="builder no-print">
+      <div class="builder-row">
+        <input id="studentName" type="text" placeholder="Student name" autocomplete="off">
+        <input id="stepText" type="text" placeholder="Type one step that triggers the next step..." autocomplete="off">
+        <select id="machineSel">
+          <option value="">— No simple machine —</option>
+          <option value="Inclined Plane">Inclined Plane</option>
+          <option value="Lever">Lever</option>
+          <option value="Wedge">Wedge</option>
+          <option value="Wheel & Axle">Wheel & Axle</option>
+          <option value="Pulley">Pulley</option>
+          <option value="Screw">Screw</option>
+        </select>
+        <button class="btn btn-primary" id="addBtn">+ Add Step</button>
+        <button class="btn btn-ghost" id="randomBtn" title="Random inspiration">🎲 Inspire me</button>
+      </div>
+    </div>
+
+    <div class="stats no-print" id="stats"></div>
+    <div class="chain" id="chain"></div>
+
+    <div class="export-bar no-print">
+      <button class="btn btn-primary" id="copyBtn">📋 Copy as Text</button>
+      <button class="btn btn-ghost" id="printBtn">🖨️ Print / Save as PDF</button>
+      <button class="btn btn-danger" id="resetBtn">♻️ Reset Chain</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: HELPER -->
+  <div class="tab-panel" id="tab-helper">
+    <div class="helper-box">
+      <h3>⚙️ Simple Machines</h3>
+      <div class="chips" id="machineChips"></div>
+
+      <h3>💥 Crazy Elements to Add</h3>
+      <div class="chips" id="crazyChips"></div>
+
+      <p style="font-size:13px;color:#5a6478;margin:6px 0 0;">
+        Click a chip to insert it into the step box and go back to the Build tab.
+      </p>
+    </div>
+  </div>
+
+  <!-- TAB 4: INSPIRATION -->
+  <div class="tab-panel" id="tab-inspiration">
+    <div class="sheet">
+      <h2>🎬 Inspiration: Wile E. Coyote & the Rube Goldberg Tradition</h2>
+
+      <div class="highlight">
+        <strong>Did you know?</strong> The crazy traps Wile E. Coyote builds to catch the Road Runner are classic examples of <strong>Rube Goldberg machines</strong> — absurdly complicated devices for a very simple task.
+      </div>
+
+      <p>
+        Rube Goldberg (1883–1970) was an American cartoonist and engineer. He drew funny, overly complicated inventions that did simple things — like a machine to wipe your mouth with a napkin. His cartoons inspired generations of artists and engineers, including the creators of <strong>Looney Tunes</strong>.
+      </p>
+
+      <h3>📺 Classic Cartoon Examples</h3>
+
+      <!-- Cartoon 1 -->
+      <div class="cartoon-block">
+        <h4>🎥 Hook, Line, and Stinker (1958)</h4>
+        <p>Wile E. Coyote builds an elaborate Rube Goldberg contraption to catch the Road Runner. This is one of the most famous examples of a Rube Goldberg machine in animation.</p>
+        <div class="gallery-3">
+          <div class="gallery-item">
+            <img src="hook1.jpg" alt="Hook, Line, and Stinker — scene 1" onerror="this.style.display='none';this.parentElement.querySelector('.img-fallback').style.display='flex';">
+            <div class="img-fallback">Image not found<br>hook1.jpg</div>
+            <p>Scene 1</p>
+          </div>
+          <div class="gallery-item">
+            <img src="hook2.jpg" alt="Hook, Line, and Stinker — scene 2" onerror="this.style.display='none';this.parentElement.querySelector('.img-fallback').style.display='flex';">
+            <div class="img-fallback">Image not found<br>hook2.jpg</div>
+            <p>Scene 2</p>
+          </div>
+          <div class="gallery-item">
+            <img src="hook3.jpg" alt="Hook, Line, and Stinker — scene 3" onerror="this.style.display='none';this.parentElement.querySelector('.img-fallback').style.display='flex';">
+            <div class="img-fallback">Image not found<br>hook3.jpg</div>
+            <p>Scene 3</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cartoon 2 -->
+      <div class="cartoon-block">
+        <h4>🎥 Beep, Beep (1952)</h4>
+        <p>One of the earliest Road Runner cartoons, featuring Wile E. Coyote's endless supply of Acme gadgets and chain-reaction traps.</p>
+        <div class="gallery-3">
+          <div class="gallery-item">
+            <img src="beep1.jpg" alt="Beep, Beep — scene 1" onerror="this.style.display='none';this.parentElement.querySelector('.img-fallback').style.display='flex';">
+            <div class="img-fallback">Image not found<br>beep1.jpg</div>
+            <p>Scene 1</p>
+          </div>
+          <div class="gallery-item">
+            <img src="beep2.jpg" alt="Beep, Beep — scene 2" onerror="this.style.display='none';this.parentElement.querySelector('.img-fallback').style.display='flex';">
+            <div class="img-fallback">Image not found<br>beep2.jpg</div>
+            <p>Scene 2</p>
+          </div>
+          <div class="gallery-item">
+            <img src="beep3.jpg" alt="Beep, Beep — scene 3" onerror="this.style.display='none';this.parentElement.querySelector('.img-fallback').style.display='flex';">
+            <div class="img-fallback">Image not found<br>beep3.jpg</div>
+            <p>Scene 3</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cartoon 3 -->
+      <div class="cartoon-block">
+        <h4>🎥 Compressed Hare (1961)</h4>
+        <p>Features another clever Rube Goldberg-like sequence of events, showing how the cartoonists used chain reactions for comedy.</p>
+        <div class="gallery-3">
+          <div class="gallery-item">
+            <img src="hare1.jpg" alt="Compressed Hare — scene 1" onerror="this.style.display='none';this.parentElement.querySelector('.img-fallback').style.display='flex';">
+            <div class="img-fallback">Image not found<br>hare1.jpg</div>
+            <p>Scene 1</p>
+          </div>
+          <div class="gallery-item">
+            <img src="hare2.jpg" alt="Compressed Hare — scene 2" onerror="this.style.display='none';this.parentElement.querySelector('.img-fallback').style.display='flex';">
+            <div class="img-fallback">Image not found<br>hare2.jpg</div>
+            <p>Scene 2</p>
+          </div>
+          <div class="gallery-item">
+            <img src="hare3.jpg" alt="Compressed Hare — scene 3" onerror="this.style.display='none';this.parentElement.querySelector('.img-fallback').style.display='flex';">
+            <div class="img-fallback">Image not found<br>hare3.jpg</div>
+            <p>Scene 3</p>
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size:12.5px;color:#64748b;margin-top:10px;">
+        Save your screenshots in the same folder as this HTML file with these names:
+        <code>hook1.jpg</code>, <code>hook2.jpg</code>, <code>hook3.jpg</code>,
+        <code>beep1.jpg</code>, <code>beep2.jpg</code>, <code>beep3.jpg</code>,
+        <code>hare1.jpg</code>, <code>hare2.jpg</code>, <code>hare3.jpg</code>.
+      </p>
+
+      <div class="highlight" style="margin-top:16px;">
+        <strong>Think about it:</strong> Why do you think these cartoons are so funny? What makes a Rube Goldberg machine entertaining instead of just "bad design"?
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: FINAL PROJECT -->
+  <div class="tab-panel" id="tab-final">
+    <div class="sheet">
+      <h2>🎓 Final Project: Physical Product / Display Board</h2>
+
+      <div class="warning">
+        <strong>IMPORTANT:</strong> This is a <strong>PHYSICAL project</strong>. Podcasts, videos, websites, and digital games are <strong>NOT allowed</strong>. Your final product must be a <strong>physical board</strong> or a <strong>physical product</strong> that shows your Rube Goldberg machine.
+      </div>
+
+      <p>Choose <strong>ONE</strong> of the following physical formats:</p>
+
+      <div class="option-card">
+        <h4>1. 🖼️ Physical Display Board (A3 / A2)</h4>
+        <p>Build a physical board that shows your chain reaction step by step. Label each step, the simple machines, forces, energy transfer, and the funny story. Attach photos of your prototype and your test data table.</p>
+      </div>
+
+      <div class="option-card">
+        <h4>2. ⚙️ Physical Working Model / Prototype</h4>
+        <p>Build a tabletop chain-reaction machine using safe classroom materials. It must run and complete the task. Present and demonstrate it live in class.</p>
+      </div>
+
+      <div class="option-card">
+        <h4>3. 🧩 Physical Storyboard Collage Board</h4>
+        <p>Make a handmade collage/storyboard on a board: each step on a card, arrows between steps, and small real objects glued on (a real lever, ramp, pulley, etc.) to show the mechanism.</p>
+      </div>
+
+      <div class="option-card">
+        <h4>4. 🛠️ Physical Interactive Demonstration Board</h4>
+        <p>Build a board with movable parts (flaps, strings, small ramps, pulleys) that the audience can move by hand to show the chain reaction. Label each part and explain the energy transfer.</p>
+      </div>
+
+      <div class="highlight">
+        <strong>Physics Requirements (from your Physics teacher):</strong>
+        <ul>
+          <li>Identify the <strong>input force</strong> and <strong>output force</strong>.</li>
+          <li>Explain the <strong>energy transfer</strong> at each step (e.g., gravitational potential → kinetic → …).</li>
+          <li>Label at least <strong>2 different simple machines</strong> and explain how each changes force or direction.</li>
+          <li>Include <strong>test data</strong>: trials, success rate, measurements, or observations.</li>
+          <li>Use correct vocabulary: force, motion, work, mechanical advantage, friction, load, effort, fulcrum.</li>
+        </ul>
+      </div>
+
+      <h3>🎯 Design Constraints (all physical options)</h3>
+      <ul>
+        <li>At least <strong>3 clear steps</strong>.</li>
+        <li>At least <strong>2 different simple machines</strong>.</li>
+        <li>Show an <strong>energy transfer</strong> at each step.</li>
+        <li>Include the <strong>humor / story</strong> behind the machine.</li>
+        <li>Safe, repeatable, and easy to explain.</li>
+        <li>Work within the assigned space and materials.</li>
+      </ul>
+
+      <h3>✅ Success Criteria</h3>
+      <ul>
+        <li>The task and final result are clear.</li>
+        <li>The chain reaction logic is clear and correct.</li>
+        <li>Simple machines are correctly identified.</li>
+        <li>Energy transfer is correctly explained.</li>
+        <li>Test evidence is included.</li>
+        <li>The physical product is neat, creative, and well presented.</li>
+        <li>Reflection: what worked, what failed, what you would improve.</li>
+      </ul>
+
+      <h3>📤 What to Submit</h3>
+      <ul>
+        <li>Your <strong>physical board or physical product</strong> (presented in class).</li>
+        <li>A <strong>written explanation</strong> attached to the board: task, steps, simple machines, forces, energy transfer, test data, reflection.</li>
+        <li>Your <strong>test log</strong> (trials, success rate, observations).</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const MACHINES = {
+    "Inclined Plane": {color:"#1E88E5", icon:"📐"},
+    "Lever":          {color:"#FB8C00", icon:"⚖️"},
+    "Wedge":          {color:"#E53935", icon:"🔺"},
+    "Wheel & Axle":   {color:"#43A047", icon:"🛞"},
+    "Pulley":         {color:"#8E24AA", icon:"🎡"},
+    "Screw":          {color:"#00ACC1", icon:"🔩"}
+  };
+
+  const CRAZY = [
+    "🍌 Banana peel","⚽ Bouncing ball","🁢 Dominoes","🚗 Toy car","🎈 Balloon","🧲 Magnet",
+    "🥤 Cup of water","🍕 Pizza box","🐹 Hamster in a ball","🦆 Rubber duck","🦖 Toy dinosaur",
+    "🧱 Lego blocks","🪀 Yo-yo","🎳 Bowling pins","🧸 Teddy bear","⏰ Alarm clock","🛏️ Pillow",
+    "✈️ Paper airplane","📚 Book","💡 Lamp switch","🌀 Fan","🪣 Bucket","🧹 Broom","👟 Shoe",
+    "🧻 Toilet paper roll","🫧 Bubble wrap","☂️ Umbrella","🐱 Sleepy cat","🍪 Cookie","🥄 Spoon",
+    "🍴 Fork","🍯 Honey (sticky!)","🧊 Ice cube","🪁 Kite","🛹 Skateboard","🌪️ Slinky",
+    "🎯 Marble run","🪃 Boomerang","🧩 Puzzle piece","🥛 Glass of milk","🍫 Chocolate bar"
+  ];
+
+  const STORAGE_KEY = "greatChainReaction_v1";
+  let state = { mission: "", steps: [] };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function switchTab(name){
+    document.querySelectorAll(".tab-btn").forEach(b=>{
+      b.classList.toggle("active", b.dataset.tab === name);
+    });
+    document.querySelectorAll(".tab-panel").forEach(p=>{
+      p.classList.toggle("active", p.id === "tab-" + name);
+    });
+  }
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        if(parsed && Array.isArray(parsed.steps)) state = parsed;
+      }
+    }catch(e){}
+  }
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function toast(msg){
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove("show"), 2200);
+  }
+
+  function renderChips(){
+    const mc = $("machineChips");
+    mc.innerHTML = "";
+    Object.keys(MACHINES).forEach(name=>{
+      const el = document.createElement("span");
+      el.className = "chip machine";
+      el.textContent = MACHINES[name].icon + " " + name;
+      el.style.borderColor = MACHINES[name].color + "55";
+      el.addEventListener("click", ()=>{
+        insertChip(MACHINES[name].icon + " " + name.toLowerCase() + " ");
+        switchTab("build");
+      });
+      mc.appendChild(el);
+    });
+
+    const cc = $("crazyChips");
+    cc.innerHTML = "";
+    CRAZY.forEach(item=>{
+      const el = document.createElement("span");
+      el.className = "chip";
+      el.textContent = item;
+      el.addEventListener("click", ()=>{
+        insertChip(item + " ");
+        switchTab("build");
+      });
+      cc.appendChild(el);
+    });
+  }
+
+  function insertChip(text){
+    const input = $("stepText");
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    input.value = input.value.slice(0,start) + text + input.value.slice(end);
+    const pos = start + text.length;
+    input.selectionStart = input.selectionEnd = pos;
+  }
+
+  function machineBadge(name){
+    if(!name || !MACHINES[name]) return "";
+    const m = MACHINES[name];
+    return `<span class="badge" style="background:${m.color}">${m.icon} ${esc(name)}</span>`;
+  }
+
+  function render(){
+    const chain = $("chain");
+    let html = "";
+
+    html += `<div class="node start-node">
+      <span class="node-tag">Start · Input</span>
+      <div class="node-text">One tiny action starts the whole chain...</div>
+    </div>`;
+    html += `<div class="arrow"></div>`;
+
+    if(state.steps.length === 0){
+      html += `<div class="empty-hint">No steps yet. Add the first step below and watch the chain grow!</div>`;
+      html += `<div class="arrow"></div>`;
+    } else {
+      state.steps.forEach((s, i)=>{
+        const color = (s.machine && MACHINES[s.machine]) ? MACHINES[s.machine].color : "#94a3b8";
+        html += `<div class="node step-node" style="border-left-color:${color}">
+          <button class="del" data-id="${s.id}" title="Delete step">✕</button>
+          <span class="node-tag" style="background:${color}">Step ${i+1}</span>
+          <div class="node-text">${esc(s.text)}</div>
+          <div class="node-meta">
+            ${machineBadge(s.machine)}
+            ${s.name ? `<span>👤 ${esc(s.name)}</span>` : ""}
+          </div>
+        </div>`;
+        html += `<div class="arrow"></div>`;
+      });
+    }
+
+    const missionTxt = state.mission.trim() || "The task is completed!";
+    html += `<div class="node finish-node">
+      <span class="node-tag">Finish · Task Done</span>
+      <div class="node-text">🎉 ${esc(missionTxt)}</div>
+    </div>`;
+
+    chain.innerHTML = html;
+
+    chain.querySelectorAll(".del").forEach(btn=>{
+      btn.addEventListener("click", ()=> deleteStep(btn.dataset.id));
+    });
+
+    renderStats();
+  }
+
+  function renderStats(){
+    const total = state.steps.length;
+    const counts = {};
+    state.steps.forEach(s=>{ if(s.machine) counts[s.machine] = (counts[s.machine]||0)+1; });
+    const used = Object.keys(counts);
+    const machineTotal = used.reduce((a,k)=>a+counts[k],0);
+
+    let html = `<span class="stat-pill">Steps: ${total}</span>`;
+    html += `<span class="stat-pill">Simple machines used: ${machineTotal}</span>`;
+    html += `<span class="stat-pill">Different types: ${used.length}</span>`;
+    used.forEach(k=>{
+      html += `<span class="badge" style="background:${MACHINES[k].color}">${MACHINES[k].icon} ${esc(k)} × ${counts[k]}</span>`;
+    });
+    $("stats").innerHTML = html;
+  }
+
+  function addStep(){
+    const name = $("studentName").value.trim();
+    const text = $("stepText").value.trim();
+    const machine = $("machineSel").value;
+    if(!text){ toast("Please type a step first."); $("stepText").focus(); return; }
+
+    state.steps.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      name, text, machine
+    });
+    save();
+    render();
+    $("stepText").value = "";
+    $("machineSel").value = "";
+    $("stepText").focus();
+    toast("Step added! ✔");
+  }
+
+  function deleteStep(id){
+    state.steps = state.steps.filter(s=> s.id !== id);
+    save();
+    render();
+  }
+
+  function randomInspiration(){
+    const el = CRAZY[Math.floor(Math.random()*CRAZY.length)];
+    const machines = Object.keys(MACHINES);
+    const m = machines[Math.floor(Math.random()*machines.length)];
+    toast(`Try: ${el} + ${MACHINES[m].icon} ${m}`);
+    $("stepText").focus();
+  }
+
+  function copyText(){
+    let lines = [];
+    lines.push("THE GREAT CLASS CHAIN REACTION");
+    lines.push("Mission: " + (state.mission.trim() || "—"));
+    lines.push("");
+    state.steps.forEach((s,i)=>{
+      let line = `Step ${i+1}: ${s.text}`;
+      if(s.machine) line += ` [${s.machine}]`;
+      if(s.name) line += ` — ${s.name}`;
+      lines.push(line);
+    });
+    lines.push("");
+    lines.push("FINISH: " + (state.mission.trim() || "Task completed!"));
+    const text = lines.join("\n");
+
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=> toast("Copied to clipboard!"));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); toast("Copied!"); }catch(e){ toast("Copy failed."); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function resetChain(){
+    if(state.steps.length === 0){ toast("Chain is already empty."); return; }
+    if(confirm("Delete all steps? This cannot be undone.")){
+      state.steps = [];
+      save();
+      render();
+      toast("Chain reset.");
+    }
+  }
+
+  function init(){
+    load();
+    const missionEl = $("mission");
+    missionEl.innerText = state.mission || "";
+    renderChips();
+    render();
+
+    document.querySelectorAll(".tab-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=> switchTab(btn.dataset.tab));
+    });
+
+    missionEl.addEventListener("input", ()=>{
+      state.mission = missionEl.innerText.trim();
+      save();
+      const finishText = document.querySelector(".finish-node .node-text");
+      if(finishText) finishText.textContent = "🎉 " + (state.mission || "The task is completed!");
+    });
+
+    $("addBtn").addEventListener("click", addStep);
+    $("stepText").addEventListener("keydown", e=>{
+      if(e.key === "Enter"){ e.preventDefault(); addStep(); }
+    });
+    $("randomBtn").addEventListener("click", randomInspiration);
+    $("copyBtn").addEventListener("click", copyText);
+    $("printBtn").addEventListener("click", ()=> window.print());
+    $("resetBtn").addEventListener("click", resetChain);
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
